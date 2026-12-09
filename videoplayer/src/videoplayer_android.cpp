@@ -112,6 +112,21 @@ extern "C" {
         QueueCommand(&cmd);
     }
 
+    JNIEXPORT void JNICALL Java_com_defold_android_videoplayer_Movie_videoIsError(JNIEnv* env, jobject video, jint id)
+    {
+        dmLogWarning("%s:%d:", __FUNCTION__, __LINE__);
+        assert(id >= 0 && id < g_VideoContext.m_NumVideos);
+
+        SAndroidVideoInfo* info = &g_VideoContext.m_Videos[id];
+
+        dmVideoPlayer::Command cmd;
+        memset(&cmd, 0, sizeof(cmd));
+        cmd.m_Type = dmVideoPlayer::CMD_PREPARE_ERROR;
+        cmd.m_ID = id;
+        cmd.m_Callback = info->m_Callback;
+        QueueCommand(&cmd);
+    }
+
 #ifdef __cplusplus
 }
 #endif
@@ -153,8 +168,8 @@ void dmVideoPlayer::Destroy(int video)
     scope.env->CallStaticVoidMethod(g_VideoContext.m_Class, g_VideoContext.m_DestroyFn, info.m_Video);
 
     // Movie.destroy() synchronizes with the Java callbacks and marks the movie destroyed before
-    // returning. Clear commands afterwards so an in-flight callback cannot leave a READY or
-    // FINISHED event referencing the callback that is unregistered below.
+    // returning. Clear commands afterwards so an in-flight callback cannot leave a READY,
+    // FINISHED or FAILED event referencing the callback that is unregistered below.
     if(g_VideoContext.m_CmdQueue.Size() > 0) {
         dmVideoPlayer::ClearCommandQueueFromID(video, g_VideoContext.m_CmdQueue.Size(), &g_VideoContext.m_CmdQueue[0]);
     }
