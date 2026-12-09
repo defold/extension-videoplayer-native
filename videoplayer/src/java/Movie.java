@@ -118,7 +118,7 @@ class Movie implements
 
 				// Preparing never started, so MediaPlayer itself will not report
 				// anything and the game would wait for an event forever
-				videoIsError(id);
+				instance.reportError();
 			}
 
 			@Override
@@ -258,13 +258,18 @@ class Movie implements
 		videoIsFinished(id);
 	}
 
+	// Hold the same monitor as destroy() while checking and dispatching to native code.
+	private synchronized void reportError() {
+		if (destroyed)return;
+		videoIsError(id);
+	}
+
 	// Returning true keeps MediaPlayer from reporting the failed playback as
 	// completed, which would look like a watched video to the game
 	@Override
 	public synchronized boolean onError(MediaPlayer mp, int what, int extra) {
 		Logger.log("Movie: onError what=" + what + " extra=" + extra);
-		if (destroyed)return true;
-		videoIsError(id);
+		reportError();
 		return true;
 	}
 

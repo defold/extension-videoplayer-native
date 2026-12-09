@@ -168,8 +168,8 @@ void dmVideoPlayer::Destroy(int video)
     scope.env->CallStaticVoidMethod(g_VideoContext.m_Class, g_VideoContext.m_DestroyFn, info.m_Video);
 
     // Movie.destroy() synchronizes with the Java callbacks and marks the movie destroyed before
-    // returning. Clear commands afterwards so an in-flight callback cannot leave a READY or
-    // FINISHED event referencing the callback that is unregistered below.
+    // returning. Clear commands afterwards so an in-flight callback cannot leave a READY,
+    // FINISHED or FAILED event referencing the callback that is unregistered below.
     if(g_VideoContext.m_CmdQueue.Size() > 0) {
         dmVideoPlayer::ClearCommandQueueFromID(video, g_VideoContext.m_CmdQueue.Size(), &g_VideoContext.m_CmdQueue[0]);
     }
